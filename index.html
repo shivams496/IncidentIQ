@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>IncidentIQ · Blanket dispatch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#152e2a;font:16px Arial,sans-serif}main{max-width:1120px;margin:auto;padding:0 24px}header,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #bec9bf}strong{font-size:23px;letter-spacing:-1px}strong i{background:#f96934;color:#152e2a;padding:4px 7px;border-radius:8px;margin-right:8px}small,footer,label{font:13px monospace}h1{font-size:clamp(33px,5vw,58px);letter-spacing:-.055em;margin:30px 0 8px}p{margin:6px 0 20px;line-height:1.5}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #bac8c0;border-radius:9px;padding:11px 14px;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover{filter:brightness(.92)}button:disabled{opacity:.45}button.dark{background:#163b34;color:white;border:0}.hero{background:#123831;color:white;padding:26px 32px;border-radius:18px;display:grid;grid-template-columns:1fr 2fr;gap:30px}.hero input{background:#295047;color:white;font-size:35px;width:165px;border-color:#628479;display:block;margin-top:10px}.hero b{font-size:42px;letter-spacing:-2px}.hero small,label{display:block;margin-bottom:7px}.hero small{color:#cbded5}#bar,.track{overflow:hidden;background:#436159;height:10px;border-radius:8px;display:flex;margin:12px 0}#bar{background:#ff9464}.fill{background:#a9e7a3}.accent{color:#ffa978}h2{letter-spacing:-1px;margin:0;font-size:25px}.tools{margin:28px 0 13px}.item{display:grid;grid-template-columns:1.5fr 1fr 1.3fr .8fr auto;gap:18px;align-items:center;background:white;border:1px solid #d6dfd7;border-radius:12px;margin:8px 0;padding:16px}.item small{color:#557068;margin:5px 0 0}.track{background:#f6d8c6;margin:7px 0 0;height:6px}.track .fill{background:#28866b}.urgent{color:#a43d14}.item button{padding:7px 11px;font-size:14px}footer{margin:24px 0;color:#506a61}dialog{width:min(440px,95%);border:0;border-radius:18px;padding:26px;color:inherit}dialog::backdrop{background:#09252099}dialog input,select{display:block;width:100%;margin:6px 0 15px;font:16px Arial}dialog h2{margin-bottom:18px}pre{white-space:pre-wrap;line-height:1.6}#msg{color:#a43d14}button:focus-visible{outline:3px solid orange}
+@media(max-width:720px){main{padding:0 14px}.hero{grid-template-columns:1fr;padding:20px;gap:14px}.hero b{font-size:32px}.item{grid-template-columns:1fr 1fr;gap:14px}.hero input{font-size:23px}.tools button{font-size:14px}footer{line-height:1.6}}
+</style>
+<main><header><strong><i>✳</i>IncidentIQ</strong><small id=mode>Ahmedabad · Sample data</small><button id=reset>Start empty</button></header>
+<h1>Blanket dispatch</h1><p>Plan one winter relief run. Urgent requests come first, then the longest wait.</p>
+<section class=hero><label>BLANKETS IN STOCK<input id=stock type=number min=0 max=99999 required value=80></label><div><div class=line><div><small>ALLOCATED</small><b id=used>…</b></div><div><small>STILL NEEDED</small><b class=accent id=gap>…</b></div><div><small>LEFT OVER</small><b id=left>…</b></div></div><div id=bar><div class=fill id=progress></div></div><small id=summary aria-live=polite></small></div></section>
+<div class="line tools"><h2 id=title>Requests</h2><div><button id=share>Dispatch note</button> <button class=dark id=add>+ Add request</button></div></div><div id=msg role=alert></div><section id=list></section>
+<footer><span>Local session · Reload restores samples</span><span>Allocation engine / RUNTIME_NAME</span></footer></main>
+<dialog id=editor><form id=form><h2 id=heading>New request</h2><label>Pickup point or shelter<input required id=place maxlength=45 pattern=".*\S.*" placeholder="e.g. Paldi collection point"></label><label>Blankets requested<input required id=qty type=number min=1 max=9999></label><label>Priority<select id=level><option>Standard</option><option>High</option><option>Urgent</option></select></label><label>Minutes already waiting<input id=age type=number required min=0 max=1440 value=0></label><div class=line><button type=button id=remove>Remove</button><button type=button onclick="editor.close()">Cancel</button><button class=dark>Save request</button></div></form></dialog>
+<dialog id=note><h2>Dispatch note</h2><pre id=output></pre><div class=line><button onclick="note.close()">Close</button><button class=dark id=copy>Copy note</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), samples=[['Paldi shelter',35,2,48],['Narol night stop',25,2,22],['Kalupur hub',30,1,65],['Maninagar point',20,0,80]],names=['Standard','High','Urgent'];
+let rows=samples.slice(),demo=true,revision=0,current;
+function edit(i){current=i;let [p,q,l,a]=rows[i]||['','',0,0];$('place').value=p;$('qty').value=q;$('level').selectedIndex=l;$('age').value=a;$('heading').textContent=i<0?'New request':'Edit request';$('remove').hidden=i<0;$('editor').showModal()}
+$('add').onclick=()=>edit(-1);
+$('form').onsubmit=e=>{e.preventDefault();rows[current<0?rows.length:current]=[$('place').value.trim(),+$('qty').value,$('level').selectedIndex,+$('age').value];$('editor').close();render()};
+$('remove').onclick=()=>{rows.splice(current,1);$('editor').close();render()};
+$('reset').onclick=()=>{if(rows.length&&!confirm('Replace all current requests and stock?'))return;demo=!demo;rows=demo?samples.slice():[];$('stock').value=demo?80:0;$('mode').textContent=demo?'Ahmedabad · Sample data':'Custom plan';$('reset').textContent=demo?'Start empty':'Load sample';render()};
+$('stock').oninput=render;$('share').onclick=()=>{$('copy').textContent='Copy note';$('note').showModal()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select text manually'}};
+async function render(){
+const rev=++revision,stock=+$('stock').value,total=rows.reduce((s,r)=>s+r[1],0);
+$('share').disabled=true;$('add').disabled=rows.length>=100;$('msg').textContent='';$('list').replaceChildren();$('title').textContent='Requests ('+rows.length+')';
+for(let k of ['used','left','gap','summary'])$(k).textContent='';$('progress').style.width='0%';
+if(!$('stock').validity.valid){$('msg').textContent='Enter whole blankets from 0 to 99,999.';return}
+try{
+let plan=[];
+if(rows.length){let response=await fetch('/plan',{method:'POST',body:[stock,...rows.map(r=>r.slice(1).join(','))].join('\n')});if(!response.ok)throw Error();plan=await response.json()}
+if(rev!==revision)return;
+let used=plan.reduce((s,r)=>s+r[1],0);
+$('used').textContent=used;$('left').textContent=stock-used;$('gap').textContent=total-used;$('summary').textContent=total?Math.round(100*used/total)+'% of '+total+' requested blankets covered':'Add your first request';$('progress').style.width=(total?100*used/total:0)+'%';
+let lines=[demo?'SAMPLE PLAN':'BLANKET PLAN',used+' allocated · '+(total-used)+' short · '+(stock-used)+' spare',''];
+for(let [i,n,g] of plan){
+let [p,q,l,a]=rows[i],item=document.createElement('article');item.className='item';
+item.innerHTML='<div><b></b><small></small></div><div></div><div>'+n+' / '+q+' allocated<div class=track><div class=fill style="width:'+100*n/q+'%"></div></div></div><div></div><button>Edit</button>';
+item.querySelector('b').textContent=p;item.querySelector('small').textContent=a+' min waiting';item.children[1].textContent=names[l];if(l===2)item.children[1].className='urgent';item.children[3].textContent=g?g+' short':'Covered';if(g)item.children[3].className='urgent';item.lastChild.onclick=()=>edit(i);$('list').append(item);
+lines.push(p+' ('+names[l]+')\nSend '+n+' of '+q+' · '+g+' short') }
+$('output').textContent=lines.join('\n');$('share').disabled=!rows.length;
+}catch{if(rev===revision)$('msg').textContent='Engine unavailable. Run java IncidentIQ.java and open http://127.0.0.1:8787.'}}
+render()
+</script></html>
